@@ -1,0 +1,361 @@
+{% include "navbar.html" %}
+{% block content %}{% endblock %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ product.title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- ==================== Page-specific CSS ==================== -->
+  <style>
+    body {
+      background-color: #fff;
+      color: #212529;
+    }
+
+    /* Plan button cards */
+    .plan-card {
+      background: #fff;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid #dee2e6;
+      transition: all 0.3s ease;
+    }
+    .plan-card:hover {
+      border-color: #dc3545;
+      box-shadow: 0 0 8px rgba(220, 53, 69, 0.2);
+    }
+    .plan-card.active {
+      border-color: #dc3545;
+      background: #fff5f5;
+    }
+
+    /* Tabs soft style */
+    .nav-pills .nav-link {
+      border-radius: 20px;
+      padding: 6px 16px;
+    }
+    .nav-pills .nav-link.active {
+      background-color: #dc3545;
+    }
+  </style>
+</head>
+<body>
+<div class="container my-5 product-page">
+
+  <!-- ==================== Product Header ==================== -->
+<div class="row mb-4 align-items-center">
+  <div class="col-md-3 text-center">
+    <img src="{{ image_url or url_for('static', filename='placeholder.png') }}"
+         alt="{{ product.title }}"
+         class="img-fluid rounded shadow-sm"
+         style="max-height: 220px;">
+  </div>
+  <div class="col-md-9">
+    <h2 class="fw-bold mb-1">{{ product.title }}</h2>
+    <p class="text-muted mb-1">{{ product.category }}</p>
+    <div class="d-flex flex-wrap gap-2">
+
+      <!-- Delivery Time (always show) -->
+      <span class="badge bg-danger">
+        ⏱️ {{ product.delivery_time or "0 - 300 MINS" }}
+      </span>
+
+      <!-- Extra features only if category == OTT -->
+      {% if product.category == "OTT" %}
+        <span class="badge bg-dark">💲 UHD</span>
+        <span class="badge bg-secondary">📱 Multi-Screen</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+    <!-- ==================== LEFT ==================== -->
+    <div class="col-lg-8">
+
+      <!-- Plans -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3">Choose a Plan</h5>
+          {% if plans %}
+          <div class="row g-3" id="plan-buttons">
+            {% for plan in plans %}
+            <div class="col-md-6">
+              <button type="button"
+                      class="plan-card w-100 d-flex align-items-center"
+                      data-plan="{{ plan.plan_name }}"
+                      data-price="{{ plan.price }}">
+                <div class="me-2">💲</div>
+                <div class="flex-grow-1 text-center fw-semibold">{{ plan.plan_name }}</div>
+                <div class="text-danger fw-bold">৳ {{ plan.price }}</div>
+              </button>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted fst-italic">No plans available.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quantity -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3">Purchase Quantity</h5>
+          <div class="d-flex align-items-center">
+            <button class="btn btn-outline-dark" type="button" id="decrease">-</button>
+            <input type="text" id="quantity" class="form-control text-center mx-2" value="1" style="width: 70px;">
+            <button class="btn btn-outline-dark" type="button" id="increase">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <ul class="nav nav-pills mb-3" id="productTabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc" type="button">
+                <i class="bi bi-info-circle me-1"></i> Description
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" id="instr-tab" data-bs-toggle="tab" data-bs-target="#instr" type="button">
+                <i class="bi bi-journal-text me-1"></i> Instructions
+              </button>
+            </li>
+          </ul>
+          <div class="tab-content mt-3">
+            <div class="tab-pane fade show active" id="desc">
+              {{ product.description|safe }}
+            </div>
+            <div class="tab-pane fade" id="instr">
+              {{ product.instructions|default("No instructions provided.")|safe }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== RIGHT ==================== -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body text-center">
+          <h5 class="fw-bold mb-3">Total</h5>
+          <h2 id="total-price" class="text-danger fw-bold mb-4">৳ 0</h2>
+          <form method="POST" action="{{ url_for('cart_add', pid=product.id) }}">
+            <input type="hidden" name="variant" id="selected-plan">
+            <input type="hidden" name="price" id="selected-price">
+            <input type="hidden" name="qty" id="selected-quantity" value="1">
+            <button type="submit" class="btn btn-danger w-100 py-3 fw-bold fs-5" {% if not plans %} disabled {% endif %}>
+              <i class="bi bi-cart-fill me-2"></i> Add to Cart
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS (for tabs, buttons, etc.) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ==================== Script ==================== -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const planBtns = document.querySelectorAll(".plan-card");
+  const quantityInput = document.getElementById("quantity");
+  const totalPriceEl = document.getElementById("total-price");
+  const decreaseBtn = document.getElementById("decrease");
+  const increaseBtn = document.getElementById("increase");
+  const selectedPlanInput = document.getElementById("selected-plan");
+  const selectedPriceInput = document.getElementById("selected-price");
+  const selectedQuantityInput = document.getElementById("selected-quantity");
+
+  let currentPrice = 0;
+
+  function updateTotal() {
+    const qty = parseInt(quantityInput.value) || 1;
+    selectedQuantityInput.value = qty;
+    totalPriceEl.textContent = "৳ " + ((currentPrice || 0) * qty).toFixed(2);
+  }
+
+  if (planBtns.length > 0) {
+    planBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        planBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPrice = parseFloat(btn.dataset.price) || 0;
+        selectedPlanInput.value = btn.dataset.plan;
+        selectedPriceInput.value = currentPrice;
+        updateTotal();
+      });
+    });
+
+    // Auto-select first plan
+    const firstPlan = planBtns[0];
+    firstPlan.classList.add("active");
+    currentPrice = parseFloat(firstPlan.dataset.price) || 0;
+    selectedPlanInput.value = firstPlan.dataset.plan;
+    selectedPriceInput.value = currentPrice;
+    updateTotal();
+  }
+
+  decreaseBtn.addEventListener("click", () => {
+    let qty = parseInt(quantityInput.value) || 1;
+    if (qty > 1) qty--;
+    quantityInput.value = qty;
+    updateTotal();
+  });
+
+  increaseBtn.addEventListener("click", () => {
+    let qty = parseInt(quantityInput.value) || 1;
+    qty++;
+    quantityInput.value = qty;
+    updateTotal();
+  });
+
+  quantityInput.addEventListener("input", updateTotal);
+});
+</script>
+</body>
+</html>
+
+<style>
+/* ---------- Page background ---------- */
+body {
+  background-color: #1e1e1e; /* dark gamer background */
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  color: #e5e7eb; /* light gray text */
+}
+
+/* ---------- Cards ---------- */
+.card {
+  border-radius: 16px;
+  border: 1px solid #3a2f7a; /* dark purple border */
+  background-color: #2e246a;  /* deep purple card bg */
+  box-shadow: 0 2px 8px rgba(124,58,237,0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(124,58,237,0.6);
+}
+
+/* ---------- Headings ---------- */
+h2, h5 {
+  color: #f3f3f3; /* bright neon-ish white */
+}
+p, .text-muted {
+  color: #a1a1aa; /* muted gray */
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  border-radius: 10px;
+  font-weight: 500;
+  padding: 6px 12px;
+}
+.badge.bg-danger {
+  background-color: #7c3aed !important; /* neon purple */
+  color: #fff !important;
+}
+.badge.bg-dark {
+  background-color: #111111 !important; /* near black */
+  color: #f3f3f3;
+}
+.badge.bg-secondary {
+  background-color: #565656 !important; /* gray neon style */
+  color: #fff;
+}
+
+/* ---------- Plan button cards ---------- */
+.plan-card {
+  background: #2e246a;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 2px solid #3a2f7a;
+  transition: all 0.25s ease;
+  font-size: 15px;
+  color: #e5e7eb;
+}
+.plan-card:hover {
+  border-color: #7c3aed;
+  box-shadow: 0 0 14px rgba(124,58,237,0.6);
+}
+.plan-card.active {
+  border-color: #7c3aed;
+  background: #3a2f7a;
+}
+.plan-card .text-danger {
+  color: #7c3aed !important;
+  font-weight: 600;
+}
+
+/* ---------- Quantity buttons ---------- */
+#quantity {
+  border-radius: 12px;
+  font-weight: 600;
+  color: #e5e7eb;
+  background: #3a2f7a;
+  border: 1px solid #565656;
+}
+.btn-outline-dark {
+  border-radius: 12px;
+  border-color: #565656;
+  color: #e5e7eb;
+  background: #2e246a;
+}
+.btn-outline-dark:hover {
+  background: #7c3aed;
+  color: #fff;
+  border-color: #7c3aed;
+}
+
+/* ---------- Tabs ---------- */
+.nav-pills .nav-link {
+  border-radius: 12px;
+  padding: 8px 18px;
+  font-weight: 500;
+  color: #a1a1aa;
+  background: #2e246a;
+}
+.nav-pills .nav-link.active {
+  background-color: #7c3aed;
+  color: #fff !important;
+}
+
+/* ---------- Total box ---------- */
+#total-price {
+  font-size: 2rem;
+  color: #7c3aed !important;
+}
+
+/* ---------- Add to cart button ---------- */
+.btn-danger {
+  background-color: #7c3aed;
+  border: none;
+  border-radius: 30px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  color: #fff;
+}
+.btn-danger:hover {
+  background-color: #5b21b6;
+  transform: translateY(-2px);
+}
+
+
+</style>
+
+
+{% include "footer.html" %}

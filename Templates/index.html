@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block content %}
+
+{% if category_products %}
+  {% for category, products in category_products.items() %}
+    <h3 style="margin-top:24px;">{{ category }}</h3>
+    <div class="grid">
+      {% for p in products %}
+        <div class="card">
+          <a href="{{ url_for('product_detail', pid=p.id) }}">
+            <img src="{{ url_for('uploads', fname=p.image_filename) if p.image_filename else url_for('static', filename='placeholder.png') }}" alt="{{ p.title }}">
+          </a>
+          <div class="p">
+            <!-- Bold product name -->
+            <div style="font-weight: bold;">
+              {{ p.title }}
+            </div>
+
+            <!-- Only View button -->
+            <div class="actions" style="margin-top:8px">
+              <a class="btn view-btn" href="{{ url_for('product_detail', pid=p.id) }}">View</a>
+            </div>
+
+            <div style="margin-top:6px">
+              <span class="badge">Stock: {{ p.stock }}</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+{% else %}
+  {% if q %}
+    <p>No products found for "{{ q }}"</p>
+  {% else %}
+    <p>No products yet.</p>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

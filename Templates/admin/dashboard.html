@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="card"><div class="p"><b>Users</b><div style="font-size:28px">{{ stats.users }}</div></div></div>
+  <div class="card"><div class="p"><b>Products</b><div style="font-size:28px">{{ stats.products }}</div></div></div>
+  <div class="card"><div class="p"><b>Orders</b><div style="font-size:28px">{{ stats.orders }}</div></div></div>
+</div>
+
+<div class="actions" style="margin:12px 0">
+  <a class="btn" href="{{ url_for('admin_products') }}">Manage Products</a>
+</div>
+
+<h3>Latest Orders</h3>
+<table class="table table-hover shadow-sm rounded">
+  <thead class="table-dark">
+    <tr>
+      <th>ID</th>
+      <th>User</th>
+      <th>Phone</th>
+      <th>Total</th>
+      <th>Status</th>
+      <th>Date</th>
+      <th>Bkash Txn</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for order, owner in latest_orders %}
+    <tr>
+      <td>{{ order.id }}</td>
+      <td>{{ owner }}</td>
+      <td>{{ order.phone }}</td>
+      <td>৳{{ "%.2f"|format(order.total) }}</td>
+      <td>
+        <span class="badge {% if order.status == 'Completed' %}bg-success{% elif order.status == 'Pending' %}bg-warning{% else %}bg-secondary{% endif %}">
+          {{ order.status }}
+        </span>
+      </td>
+      <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ order.transaction_id }}</td>
+      <td>
+        {% if order.status != 'Completed' %}
+        <form action="{{ url_for('admin_bp.admin_order_complete', order_id=order.id) }}" method="post" style="display:inline;">
+          <button type="submit" class="btn btn-sm btn-success">Mark Completed</button>
+        </form>
+        {% else %}
+          <span class="text-success">✔ Completed</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

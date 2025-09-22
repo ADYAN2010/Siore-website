@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>Your Cart</h2>
+
+{% set plan_labels = {
+  "2m": "2 Months",
+  "3m": "3 Months",
+  "6m": "6 Months",
+  "default": "Default"
+} %}
+
+<form method="post" action="{{ url_for('cart_update') }}">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Plan</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Line Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td>{{ it.product.title }}</td>
+        <td>{{ plan_labels.get(it.variant, it.variant or "Default") }}</td>
+        <td>৳ {{ "%.2f"|format(it.price) }}</td>
+        <td>
+          <input class="input" style="max-width:90px" type="number" min="0"
+                 name="qty_{{ it.product.id }}_{{ it.variant }}"
+                 value="{{ it.quantity }}">
+        </td>
+        <td>৳ {{ "%.2f"|format(it.line_total) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Cart is empty.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4">Total</td>
+        <td>৳ {{ "%.2f"|format(total) }}</td>
+      </tr>
+    </tfoot>
+  </table>
+  <div class="actions" style="margin-top:12px">
+    <a class="btn sec" href="{{ url_for('cart_clear') }}">Clear</a>
+    <button class="btn" type="submit">Update</button>
+    {% if items %}
+      <a class="btn" href="{{ url_for('checkout') }}">Checkout</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

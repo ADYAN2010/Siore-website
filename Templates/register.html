@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>Create Account</h2>
+<div class="form">
+  <form method="post">
+    <input class="input" name="name" placeholder="Your name" required>
+    <input class="input" type="email" name="email" placeholder="Email" required>
+    <input class="input" type="password" name="password" placeholder="Password" required>
+    <button class="btn" type="submit">Register</button>
+  </form>
+</div>
+{% endblock %}

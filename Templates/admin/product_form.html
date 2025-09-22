@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>{{ 'Edit' if p else 'New' }} Product</h2>
+<div class="form">
+  <form method="post" enctype="multipart/form-data">
+    <input class="input" name="title" placeholder="Title" value="{{ p.title if p else '' }}" required>
+
+    <textarea class="input" name="description" placeholder="Description" rows="5">{{ p.description if p else '' }}</textarea>
+
+    <input class="input" type="number" step="0.01" name="price" placeholder="Price" value="{{ p.price if p else '' }}" required>
+    
+    <input class="input" type="number" name="stock" placeholder="Stock" value="{{ p.stock if p else '0' }}" required>
+    
+    <!-- New category field -->
+    <input class="input" type="text" name="category" placeholder="Category" value="{{ p.category if p else '' }}">
+
+    <input class="input" type="file" name="image" accept="image/*">
+
+    <div class="actions">
+      <a class="btn sec" href="{{ url_for('admin_products') }}">Back</a>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Orders</h2>
+
+    <table class="table table-sm table-hover shadow-sm rounded">
+        <thead class="table-dark">
+            <tr>
+                <th>Order ID</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Products</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.customer_name }}</td>
+                <td>{{ order.customer_phone }}</td>
+                <td>{{ order.customer_email }}</td>
+                <td>
+                    {% for item in order.items %}
+                        {{ item.title }}
+                        {% if item.plan_name %} ({{ item.plan_name }}){% endif %}
+                        x{{ item.quantity }}<br>
+                    {% endfor %}
+                </td>
+                <td>৳{{ order.total }}</td>
+                <td>
+                    <span class="badge 
+                        {% if order.status == 'Completed' %}bg-success
+                        {% elif order.status == 'Pending' %}bg-warning
+                        {% else %}bg-secondary{% endif %}">
+                        {{ order.status }}
+                    </span>
+                </td>
+                <td>{{ order.date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

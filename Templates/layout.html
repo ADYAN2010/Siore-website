@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title or 'VOLARITHM MART' }}</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Font Awesome for social icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+<style>
+/* ---------- Header (Cyber Purple) ---------- */
+header.header {
+  background: #1e1b4b; /* deep purple */
+  color: #f5f5f5;      /* light text */
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  padding: 8px 0;
+  border-bottom: 1px solid #7c3aed; /* purple divider */
+}
+
+/* Header layout */
+.header .inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Brand */
+.brand a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f5f5f5;
+  white-space: nowrap;
+}
+.brand img {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+/* Navigation */
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-left a {
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #d8b4fe; /* lavender links */
+  border-radius: 6px;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.nav-left a:hover {
+  background: #7c3aed; /* neon purple hover */
+  color: #ffffff;
+}
+
+/* Search */
+.nav-right input[type="text"] {
+  flex: 1;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid #7c3aed;
+  font-size: 0.85rem;
+  height: 30px;
+  min-width: 140px;
+  background: #2e246a;
+  color: #f5f5f5;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+.nav-right input[type="text"]:focus {
+  border-color: #d8b4fe;
+  box-shadow: 0 0 3px rgba(124,58,237,0.5);
+}
+
+/* ---------- Reset / Base ---------- */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-size: 100%;
+  scroll-behavior: smooth;
+  background: linear-gradient(180deg, #2e246a 0%, #1e1b4b 100%);
+  color: #f5f5f5;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+/* Media elements */
+img, video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Links */
+a {
+  text-decoration: none;
+  color: #d8b4fe; /* lavender links */
+  transition: all 0.3s ease;
+}
+a:hover {
+  color: #7c3aed; /* neon purple hover */
+}
+
+/* Container */
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ---------- Footer (Cyber Purple) ---------- */
+footer.footer {
+  background: #1e1b4b;   /* deep purple */
+  color: #f5f5f5;        /* light text */
+  padding: 28px 18px;
+  font-family: "Inter", sans-serif;
+  line-height: 1.6;
+  border-top: 1px solid #7c3aed;
+  box-shadow: 0 -2px 12px rgba(124,58,237,0.5);
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer-main {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.footer-left a {
+  display: block;
+  margin-bottom: 6px;
+  color: #d8b4fe;
+  font-weight: 500;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+.footer-left a:hover {
+  color: #ffffff;
+  text-shadow: 0 0 6px #7c3aed;
+}
+
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.footer-right .socials {
+  display: flex;
+  gap: 8px;
+}
+.footer-right .socials a {
+  font-size: 1.2rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2e246a;
+  color: #d8b4fe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 6px #7c3aed inset;
+}
+.footer-right .socials a:hover {
+  background: #7c3aed;
+  color: #ffffff;
+  box-shadow: 0 0 8px #d8b4fe;
+}
+.footer-right .developed {
+  font-size: 0.8rem;
+  color: #c4b5fd;
+}
+.footer-right .developed strong {
+  color: #7c3aed;
+  font-weight: 600;
+  text-shadow: 0 0 6px #7c3aed;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding-top: 10px;
+  font-size: 0.75rem;
+  color: #c4b5fd;
+}
+.footer-bottom strong {
+  color: #d8b4fe;
+  text-shadow: 0 0 6px #d8b4fe;
+}
+
+
+
+/* Responsive */
+@media (max-width: 992px) {
+  .footer-main {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px; /* slightly tighter for small screens */
+  }
+  .footer-right {
+    align-items: center;
+    gap: 6px; /* reduce spacing */
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-left a {
+    font-size: 0.75rem; /* smaller text */
+  }
+  .footer-right .socials a {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem; /* smaller icons */
+  }
+  .footer-right .developed {
+    font-size: 0.7rem; /* smaller text */
+  }
+}
+
+
+
+
+
+
+/* ---------- Responsive ---------- */
+
+/* Tablet (≤768px) */
+@media (max-width: 768px) {
+  .header .inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .brand { order: 1; }
+  .header-nav { order: 2; }
+  .nav-right { order: 3; }
+
+  .header-nav {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .nav-right {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .nav-right form {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .nav-right input {
+    min-width: 100%;
+  }
+}
+
+/* Phones (≤480px) */
+@media (max-width: 480px) {
+  .header .inner {
+    gap: 12px;
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .brand {
+    order: 1;
+    font-size: 18px;
+    text-align: center;
+    flex: 1 1 100%;
+  }
+
+  .header-nav {
+    order: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* Search input only */
+  .nav-right {
+    order: 3;
+    width: 100%;
+  }
+
+  .nav-right form {
+    display: flex;
+    width: 100%;
+  }
+
+  .nav-right input[type="text"] {
+    flex: 1;
+    font-size: 0.95rem;
+    padding: 10px;
+    border-radius: 20px; /* full pill shape since no button */
+  }
+}
+
+
+
+
+
+
+</style>
+
+</head>
+<body>
+
+<header class="header">
+  <div class="inner container">
+    <!-- Brand -->
+    <div class="brand">
+      <a href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="VOLARITHM MART Logo">
+        <span>VOLARITHM MART</span>
+      </a>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="header-nav">
+      <div class="nav-left">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('orders') }}" class="nav-link">My Orders</a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+          <a href="{{ url_for('register') }}" class="nav-link">Register</a>
+        {% endif %}
+        <a href="{{ url_for('cart_view') }}" class="nav-link">
+          <i class="fas fa-shopping-cart"></i> Cart
+        </a>
+      </div>
+
+      <!-- Search -->
+      <div class="nav-right">
+        <form action="{{ url_for('index') }}" method="get" class="search-form">
+          <input type="text" name="q" placeholder="Search products..." value="{{ q or '' }}">
+          
+        </form>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  {% include "_flash.html" %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="footer-container container">
+    <div class="footer-main">
+      <!-- Left: Navigation Links -->
+      <div class="footer-left">
+        <a href="/">Home</a>
+        <a href="/products">Products</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/terms">Terms</a>
+      </div>
+
+      <!-- Right: Socials + Developed By -->
+      <div class="footer-right">
+        <div class="socials">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p class="developed">Developed by <strong>AdyanTheDev</strong></p>
+      </div>
+    </div>
+
+
+
+    <!-- Bottom Center -->
+    <div class="footer-bottom">
+      <p>© 2025 <strong>VOLARITHM Electronics & OTT</strong>. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+
+
+</body>
+</html>
+

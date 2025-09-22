@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="card product-card">
+  <img src="{{ url_for('uploads', fname=p.image_filename) if p.image_filename else url_for('static', filename='placeholder.png') }}" 
+       alt="{{ p.title }}" class="product-img">
+  <div class="p">
+    <h2 class="product-title">{{ p.title }}</h2>
+    <div class="price">৳ {{ "%.2f"|format(p.price) }}</div>
+    <p class="product-desc">{{ p.description }}</p>
+    <div class="stock-badge">Stock: {{ p.stock }}</div>
+    
+    <form method="post" action="{{ url_for('cart_add', pid=p.id) }}" class="actions">
+      <input class="input qty-input" type="number" name="qty" min="1" max="{{ p.stock }}" value="1" {% if p.stock <= 0 %}disabled{% endif %}>
+      <button class="btn add-btn" type="submit" {% if p.stock <= 0 %}disabled{% endif %}>Add to Cart</button>
+     <a href="{{ url_for('product_detail', pid=p.id) }}" class="btn view-btn">View</a>
+      <a href="{{ url_for('admin_stock', pid=p.id) }}" class="btn stock-btn">Stock</a>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>Order Details</h2>
+
+<div class="card p">
+  <p><b>Name:</b> {{ order.full_name }}</p>
+  <p><b>Email:</b> {{ order.email }}</p>
+  <p><b>Phone:</b> {{ order.phone }}</p>
+  <p><b>Address:</b> {{ order.address_line }}, {{ order.city }} - {{ order.postal_code }}</p>
+  <p><b>Payment Method:</b> {{ order.payment_method }}</p>
+  {% if order.payment_method == "Bkash" %}
+    <p><b>Transaction ID:</b> {{ order.transaction_id }}</p>
+  {% endif %}
+
+  <hr>
+  <h3>Items</h3>
+  <ul>
+    {% for it in order.items %}
+      <li>{{ it.product.title }} × {{ it.quantity }} — ৳ {{ "%.2f"|format(it.line_total) }}</li>
+    {% endfor %}
+  </ul>
+  <div class="price"><b>Total:</b> ৳ {{ "%.2f"|format(order.total) }}</div>
+</div>
+
+<a class="btn" href="{{ url_for('admin_orders') }}">⬅ Back to Orders</a>
+{% endblock %}
